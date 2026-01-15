@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>陈雁的做客邀请函</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #e8e8e8;
+            font-family: "Times New Roman", serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* 信封容器 */
+        .envelope-container {
+            position: relative;
+            width: 600px;
+            height: 300px;
+            margin-bottom: 50px;
+            perspective: 1000px;
+        }
+
+        /* 信封主体 */
+        .envelope-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #f8f5f0;
+            border: 1px solid #e0d8d0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 1;
+            overflow: hidden;
+            display: flex;
+            padding: 20px 0;
+        }
+
+        /* 文字选段 - 占满左半边，往左移一点 */
+        .poetry-collection {
+            width: 50%; /* 占满左半边 */
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start; /* 左对齐 */
+            padding: 0 20px; /* 减少右边距，往左移 */
+            box-sizing: border-box;
+            margin-top: 50px; /* 保持下移 */
+            margin-left: 10px; /* 额外左移 */
+        }
+
+        .poetry-text {
+            font-family: "Brush Script MT", "Lucida Handwriting", cursive;
+            font-size: 18px;
+            color: #6b8cae;
+            letter-spacing: 1.5px;
+            line-height: 1.7;
+            text-align: left; /* 左对齐 */
+            max-width: 100%;
+            opacity: 0.8;
+        }
+
+        .poetry-line {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* 右侧空白区域 */
+        .envelope-right {
+            width: 50%;
+            height: 100%;
+        }
+
+        /* 信封三角形封口 */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 300px solid transparent;
+            border-right: 300px solid transparent;
+            border-top: 120px solid #f5efe8;
+            border-bottom: 0;
+            z-index: 3;
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            cursor: pointer;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+        }
+
+        /* 信封打开时三角形向上翻转 */
+        .envelope-flap.open {
+            transform: translateX(-50%) rotateX(180deg);
+        }
+
+        /* 火漆印章 */
+        .envelope-seal {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #4a6583;
+            box-shadow: 
+                0 3px 10px rgba(0,0,0,0.3),
+                inset 0 -3px 8px rgba(0,0,0,0.2),
+                inset 0 3px 8px rgba(255,255,255,0.2),
+                0 0 0 3px rgba(74, 101, 131, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 4;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .envelope-seal:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 
+                0 5px 15px rgba(0,0,0,0.4),
+                inset 0 -3px 8px rgba(0,0,0,0.25),
+                inset 0 3px 8px rgba(255,255,255,0.3),
+                0 0 0 4px rgba(74, 101, 131, 0.15);
+        }
+
+        /* 小狗爪印符号 */
+        .paw-symbol {
+            font-size: 40px;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 
+                0 -1px 2px rgba(0,0,0,0.4),
+                0 1px 2px rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        /* 邀请函卡片 */
+        .invitation-card {
+            position: relative;
+            width: 600px;
+            height: 800px;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease;
+            cursor: pointer;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .invitation-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 邀请函正面 */
+        .invitation-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #f8f5f0;
+            backface-visibility: hidden;
+            padding: 60px 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0d8d0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        /* 邀请函背面 - 显示图片 */
+        .invitation-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('图片.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0d8d0;
+            border-radius: 2px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 花卉纹理背景 */
+        .invitation-front::before {
+            content: "";
+            position: absolute;
+            top: 80px;
+            left: 40px;
+            right: 40px;
+            bottom: 80px;
+            background-image: url("data:image/svg+xml,%3Csvg width='400' height='600' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M100,100 C150,50 250,50 300,100 C350,150 350,250 300,300 C250,350 150,350 100,300 C50,250 50,150 100,100 Z' fill='none' stroke='%23b4c5d6' stroke-width='1' opacity='0.5'/%3E%3Cpath d='M150,200 C200,150 300,150 350,200 C400,250 400,350 350,400 C300,450 200,450 150,400 C100,350 100,250 150,200 Z' fill='none' stroke='%23b4c5d6' stroke-width='1' opacity='0.5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        /* 内容容器 */
+        .content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* 顶部名字样式 */
+        .name-header {
+            text-align: center;
+            font-size: 36px;
+            color: #4a6583;
+            letter-spacing: 2px;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        /* 核心邀请语 */
+        .invite-text {
+            text-align: center;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #333;
+            margin: 30px 0;
+        }
+
+        /* 装饰性文字 */
+        .decor-text {
+            text-align: center;
+            font-size: 48px;
+            color: #6b8cae;
+            font-style: italic;
+            margin: 40px 0;
+            letter-spacing: 3px;
+        }
+
+        /* 详情信息 - 居中显示 */
+        .details {
+            margin: 30px 0;
+            line-height: 2;
+            color: #444;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .label {
+            color: #4a6583;
+            font-weight: bold;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .content-text {
+            text-align: center;
+        }
+
+        /* 温馨提示单独样式 - 居中显示 */
+        .tips-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            white-space: nowrap;
+            margin-top: 5px;
+        }
+
+        .tips-content {
+            text-align: center;
+        }
+
+        /* 底部落款 */
+        .footer {
+            text-align: right;
+            font-size: 20px;
+            color: #4a6583;
+            margin-top: 40px;
+            padding-right: 40px;
+        }
+
+        /* 提示文字 */
+        .hint {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* 打开信封的提示动画 */
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.03); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .envelope-seal.pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* 邀请函弹窗样式 */
+        .invitation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 邀请函模态框容器 */
+        .invitation-container {
+            width: 600px;
+            height: 800px;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateY(50px) scale(0.95); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0) scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        /* 关闭按钮 */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: #4a6583;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 18px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: #6b8cae;
+            transform: scale(1.1);
+        }
+
+        /* 背面提示文字 */
+        .back-hint {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            font-size: 16px;
+            font-style: italic;
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .back-hint:hover {
+            background: rgba(0, 0, 0, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 音频元素（隐藏） -->
+    <audio id="bgMusic" preload="auto">
+        <source src="歌曲.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    
+    <!-- 信封部分 -->
+    <div class="envelope-container">
+        <!-- 信封主体 -->
+        <div class="envelope-body">
+            <!-- 文字选段 - 指定内容 -->
+            <div class="poetry-collection">
+                <div class="poetry-text">
+                    <span class="poetry-line">I want to know if you can see beauty</span>
+                    <span class="poetry-line">even when it is not pretty every day,</span>
+                    <span class="poetry-line">and if you can source your life from its presence.</span>
+                </div>
+            </div>
+            
+            <!-- 右侧空白区域 -->
+            <div class="envelope-right"></div>
+        </div>
+        
+        <!-- 信封三角形封口（初始向下闭合） -->
+        <div class="envelope-flap" id="envelopeFlap">
+            <div class="envelope-seal pulse" id="openInvitation">
+                <div class="paw-symbol">🐾</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="hint">点击火漆印章打开信封</div>
+
+    <!-- 邀请函弹窗 -->
+    <div class="invitation-modal" id="invitationModal">
+        <div class="invitation-container">
+            <div class="close-btn" id="closeInvitation">×</div>
+            
+            <!-- 可翻转的邀请函卡片 -->
+            <div class="invitation-card" id="invitationCard">
+                <!-- 邀请函正面 -->
+                <div class="invitation-front">
+                    <div class="content">
+                        <!-- 顶部名字 -->
+                        <div class="name-header">CHEN YAN & XIAO WU</div>
+
+                        <!-- 邀请语 -->
+                        <div class="invite-text">
+                            亲爱的同学们：<br>
+                            愿温暖的相聚，填满生活的美好<br>
+                            诚邀你来到我的小家<br>
+                            聊聊日常，撸撸小狗<br>
+                            共度一段轻松惬意的时光
+                        </div>
+
+                        <!-- 装饰文字 -->
+                        <div class="decor-text">Warm Gathering</div>
+
+                        <!-- 详情信息 - 居中显示 -->
+                        <div class="details">
+                            <div class="detail-item">
+                                <span class="label">时间：</span>
+                                <span class="content-text">可与我确认合适的周末（全天均可）</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">地点：</span>
+                                <span class="content-text">陈雁的家中（具体地址私信告知）</span>
+                            </div>
+                            <div class="tips-item">
+                                <span class="label">温馨提示：</span>
+                                <span class="tips-content">小五超温顺，欢迎和它玩耍～</span>
+                            </div>
+                        </div>
+
+                        <!-- 底部落款 -->
+                        <div class="footer">
+                            期待你的到来<br>
+                            陈雁 & 小五 敬邀
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 邀请函背面 - 显示图片 -->
+                <div class="invitation-back">
+                    <div class="back-hint" id="backHint">点击卡片返回正面</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取元素
+        const openBtn = document.getElementById('openInvitation');
+        const closeBtn = document.getElementById('closeInvitation');
+        const modal = document.getElementById('invitationModal');
+        const envelopeFlap = document.getElementById('envelopeFlap');
+        const bgMusic = document.getElementById('bgMusic');
+        const invitationCard = document.getElementById('invitationCard');
+        const backHint = document.getElementById('backHint');
+        
+        // 移除印章的脉冲动画
+        openBtn.classList.remove('pulse');
+        
+        let isEnvelopeOpen = false;
+        let hasPlayedMusic = false;
+        let isCardFlipping = false;
+        
+        // 点击小狗爪印打开信封
+        openBtn.addEventListener('click', () => {
+            if (!isEnvelopeOpen) {
+                // 1. 播放背景音乐
+                if (!hasPlayedMusic) {
+                    bgMusic.currentTime = 0;
+                    bgMusic.volume = 0.7;
+                    bgMusic.play().catch(e => console.log("音频播放失败:", e));
+                    hasPlayedMusic = true;
+                }
+                
+                // 2. 三角形向上翻转打开
+                envelopeFlap.classList.add('open');
+                isEnvelopeOpen = true;
+                
+                // 3. 延迟后弹出完整的邀请函
+                setTimeout(() => {
+                    modal.style.display = 'flex';
+                    // 确保卡片初始状态为正面
+                    invitationCard.classList.remove('flipped');
+                }, 800);
+            }
+        });
+        
+        // 翻转卡片函数
+        function flipCard() {
+            if (isCardFlipping) return;
+            
+            isCardFlipping = true;
+            invitationCard.classList.toggle('flipped');
+            
+            setTimeout(() => {
+                isCardFlipping = false;
+            }, 800);
+        }
+        
+        // 为卡片和提示文字都添加点击事件
+        invitationCard.addEventListener('click', flipCard);
+        backHint.addEventListener('click', function(e) {
+            e.stopPropagation();
+            flipCard();
+        });
+        
+        // 点击关闭按钮关闭邀请函
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+            
+            // 重置信封状态
+            setTimeout(() => {
+                envelopeFlap.classList.remove('open');
+                isEnvelopeOpen = false;
+                openBtn.classList.add('pulse');
+                invitationCard.classList.remove('flipped');
+            }, 300);
+        });
+        
+        // 点击弹窗外部关闭邀请函
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                
+                // 重置信封状态
+                setTimeout(() => {
+                    envelopeFlap.classList.remove('open');
+                    isEnvelopeOpen = false;
+                    openBtn.classList.add('pulse');
+                    invitationCard.classList.remove('flipped');
+                }, 300);
+            }
+        });
+        
+        // 添加键盘ESC键关闭功能
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.style.display === 'flex') {
+                closeBtn.click();
+            }
+        });
+        
+        // 预加载音乐
+        bgMusic.load();
+    </script>
+</body>
+</html>
